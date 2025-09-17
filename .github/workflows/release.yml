@@ -1,0 +1,167 @@
+name: Build Release ZIP
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.1'
+        tools: composer:v2
+
+    - name: Install production dependencies
+      run: composer install --no-dev --optimize-autoloader --no-progress --no-interaction
+
+    - name: Get version from tag
+      id: version
+      run: echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+    - name: Update plugin version
+      run: |
+        # Update version in main plugin file
+        sed -i "s/Version: .*/Version: ${{ steps.version.outputs.version }}/" form-geoguard.php
+        sed -i "s/define('FORM_GEOGUARD_VERSION', '[^']*');/define('FORM_GEOGUARD_VERSION', '${{ steps.version.outputs.version }}');/" form-geoguard.php
+        
+        # Update version in readme.txt if it exists
+        if [ -f readme.txt ]; then
+          sed -i "s/Stable tag: .*/Stable tag: ${{ steps.version.outputs.version }}/" readme.txt
+        fi
+
+    - name: Download IP Geolocation Database
+      run: |
+        # Create data directory in plugin
+        mkdir -p form-geoguard-release/data
+        
+        # Download latest IP database files
+        echo "Downloading IPv4 geolocation database..."
+        curl -L -o form-geoguard-release/data/geo-ipv4.csv \
+          "https://raw.githubusercontent.com/sapics/ip-location-db/main/geo-whois-asn-country/geo-whois-asn-country-ipv4.csv"
+        
+        echo "Downloading IPv6 geolocation database..."
+        curl -L -o form-geoguard-release/data/geo-ipv6.csv \
+          "https://raw.githubusercontent.com/sapics/ip-location-db/main/geo-whois-asn-country/geo-whois-asn-country-ipv6.csv"
+        
+        # Download cloud provider IP ranges
+        echo "Downloading AWS IP ranges..."
+        curl -L -o form-geoguard-release/data/aws-ranges.json \
+          "https://ip-ranges.amazonaws.com/ip-ranges.json"
+        
+        echo "Downloading Google Cloud IP ranges..."
+        curl -L -o form-geoguard-release/data/gcp-ranges.json \
+          "https://www.gstatic.com/ipranges/goog.json"
+        
+        # Note: DigitalOcean, Linode, and Hetzner don't provide public IP range files
+        # These will be identified via ASN (Autonomous System Number) detection
+        # ASN data can be obtained from ip-location-db which includes ASN information
+        echo "Cloud provider IP ranges for DigitalOcean, Linode, and Hetzner will be detected via ASN"
+        
+        # Verify downloads
+        if [ ! -s form-geoguard-release/data/geo-ipv4.csv ]; then
+          echo "Error: IPv4 database download failed"
+          exit 1
+        fi
+        
+        if [ ! -s form-geoguard-release/data/geo-ipv6.csv ]; then
+          echo "Error: IPv6 database download failed"
+          exit 1
+        fi
+        
+        # Verify cloud provider data downloads (optional - don't fail release)
+        if [ ! -s form-geoguard-release/data/aws-ranges.json ]; then
+          echo "Warning: AWS IP ranges download failed"
+        fi
+        
+        if [ ! -s form-geoguard-release/data/gcp-ranges.json ]; then
+          echo "Warning: Google Cloud IP ranges download failed"
+        fi
+        
+        # Create metadata file with download timestamp
+        echo "downloaded_at=$(date -u +%Y-%m-%d_%H:%M:%S_UTC)" > form-geoguard-release/data/database-info.txt
+        echo "source=sapics/ip-location-db" >> form-geoguard-release/data/database-info.txt
+        echo "version=${{ steps.version.outputs.version }}" >> form-geoguard-release/data/database-info.txt
+        
+        # Show file sizes
+        echo "Database file sizes:"
+        ls -lh form-geoguard-release/data/
+
+    - name: Create plugin ZIP
+      run: |
+        # Copy essential WordPress plugin files only
+        cp -r includes/ form-geoguard-release/
+        cp -r admin/ form-geoguard-release/
+        cp -r assets/ form-geoguard-release/
+        cp -r languages/ form-geoguard-release/
+        cp form-geoguard.php form-geoguard-release/
+        cp readme.txt form-geoguard-release/
+        
+        # Copy vendor directory (production dependencies only)
+        if [ -d vendor ]; then
+          cp -r vendor/ form-geoguard-release/
+        fi
+        
+        # Note: data/ directory with IP databases is already in form-geoguard-release/
+        # Exclude development files from release:
+        # - tests/ directory (PHPUnit tests)
+        # - README.md (GitHub documentation)  
+        # - composer.json/composer.lock (development dependencies)
+        # - .github/, .gitea/ (CI/CD workflows)
+        # - .gitignore, .phpunit.result.cache
+        
+        # Create ZIP file
+        cd form-geoguard-release
+        zip -r ../form-geoguard-${{ steps.version.outputs.version }}.zip .
+        cd ..
+
+    - name: Generate release notes
+      id: release_notes
+      run: |
+        # Extract changelog for this version if CHANGELOG.md exists
+        if [ -f CHANGELOG.md ]; then
+          # Try to extract changelog section for this version
+          awk '/^## \[?'${{ steps.version.outputs.version }}'\]?/{flag=1; next} /^## \[?[0-9]/{flag=0} flag' CHANGELOG.md > release_notes.txt
+          
+          # If no specific changelog found, create generic notes
+          if [ ! -s release_notes.txt ]; then
+            echo "Release ${{ steps.version.outputs.version }}" > release_notes.txt
+            echo "" >> release_notes.txt
+            echo "See full changelog in CHANGELOG.md" >> release_notes.txt
+          fi
+        else
+          # Generic release notes
+          echo "Form GeoGuard v${{ steps.version.outputs.version }}" > release_notes.txt
+          echo "" >> release_notes.txt
+          echo "WordPress plugin for geolocation-based form filtering with GDPR compliance." >> release_notes.txt
+          echo "" >> release_notes.txt
+          echo "## Installation" >> release_notes.txt
+          echo "1. Upload the form-geoguard-${{ steps.version.outputs.version }}.zip file to your WordPress plugins directory" >> release_notes.txt
+          echo "2. Extract the contents" >> release_notes.txt
+          echo "3. Activate the plugin through the WordPress admin interface" >> release_notes.txt
+        fi
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: form-geoguard-${{ steps.version.outputs.version }}.zip
+        body_path: release_notes.txt
+        draft: false
+        prerelease: false
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: form-geoguard-${{ steps.version.outputs.version }}
+        path: form-geoguard-${{ steps.version.outputs.version }}.zip
+        retention-days: 90

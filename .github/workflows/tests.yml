@@ -1,0 +1,88 @@
+name: PHPUnit Tests
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        php-version: ['7.4', '8.0', '8.1', '8.2', '8.3']
+        wordpress-version: ['5.8', '6.0', '6.1', '6.2', '6.3', '6.4']
+        exclude:
+          # Exclude PHP 8.2+ with WP < 6.1 for compatibility
+          - php-version: '8.2'
+            wordpress-version: '5.8'
+          - php-version: '8.2'
+            wordpress-version: '6.0'
+          - php-version: '8.3'
+            wordpress-version: '5.8'
+          - php-version: '8.3'
+            wordpress-version: '6.0'
+
+    name: Test PHP ${{ matrix.php-version }} with WordPress ${{ matrix.wordpress-version }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ matrix.php-version }}
+        extensions: mysqli, mbstring, intl
+        coverage: xdebug
+        tools: composer:v2
+
+    - name: Get composer cache directory
+      id: composer-cache
+      run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+    - name: Cache composer dependencies
+      uses: actions/cache@v3
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+        restore-keys: ${{ runner.os }}-composer-
+
+    - name: Install composer dependencies
+      run: composer install --no-progress --no-interaction --prefer-dist
+
+    - name: Setup WordPress test environment
+      run: |
+        # Set up WordPress test database
+        sudo systemctl start mysql
+        mysql -e 'CREATE DATABASE wordpress_test;' -uroot -proot
+        
+        # Download WordPress
+        wget -c https://wordpress.org/wordpress-${{ matrix.wordpress-version }}.tar.gz
+        tar -xzf wordpress-${{ matrix.wordpress-version }}.tar.gz
+        
+        # Set up wp-config for testing
+        cp wordpress/wp-config-sample.php wordpress/wp-config.php
+        sed -i "s/database_name_here/wordpress_test/" wordpress/wp-config.php
+        sed -i "s/username_here/root/" wordpress/wp-config.php
+        sed -i "s/password_here/root/" wordpress/wp-config.php
+        sed -i "s/localhost/127.0.0.1/" wordpress/wp-config.php
+        
+        # Set WordPress path for tests
+        export WP_ROOT_DIR="$(pwd)/wordpress"
+
+    - name: Run PHPUnit tests
+      run: |
+        export WP_ROOT_DIR="$(pwd)/wordpress"
+        vendor/bin/phpunit --configuration phpunit.xml --coverage-clover=coverage.xml
+
+    - name: Upload coverage to Codecov
+      if: matrix.php-version == '8.1' && matrix.wordpress-version == '6.4'
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+        fail_ci_if_error: false

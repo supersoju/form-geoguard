@@ -1,0 +1,137 @@
+# WordPress Plugin .gitignore
+
+# Development files
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn-integrity
+package-lock.json
+yarn.lock
+
+# Build and distribution files
+/build/
+/dist/
+*.min.js
+*.min.css
+
+# PHP dependencies
+/vendor/
+composer.lock
+
+# IDE and editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary and backup files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# Log files
+*.log
+error_log
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Testing files
+/tests/tmp/
+/coverage/
+/tests/security-test-*.php
+.phpunit.result.cache
+coverage.xml
+*.lcov
+
+# Development tools config
+.phpcs.xml.local
+.eslintrc
+.eslintrc.js
+.eslintrc.json
+.eslintcache
+webpack.config.js
+gulpfile.js
+Gruntfile.js
+
+# Code quality tools cache
+.php-cs-fixer.cache
+.psalm/cache/
+.phpstan/cache/
+phpstan.phar
+psalm.phar
+
+# Build tools
+/node_modules/
+/assets/src/
+/assets/build/
+/assets/raw/
+
+# Plugin release files
+*.zip
+/release/
+
+# WordPress.org SVN (if using)
+/.svn/
+/trunk/
+/branches/
+/tags/
+
+# Development only files that shouldn't be in production
+CLAUDE.md
+
+# Plugin data
+data/*.csv
+data/*.db
+data/cache/
+
+# Documentation generated files
+docs/api/
+docs/phpdoc/
+
+# WordPress specific
+wp-config.php
+wp-config-local.php
+wp-content/uploads/
+wp-content/cache/
+wp-content/backup*/
+wp-content/advanced-cache.php
+wp-content/wp-cache-config.php
+wp-content/debug.log
+
+# Security
+*.pem
+*.key
+*.crt
+*.p12
+secrets.json
+
+# Performance testing
+benchmark-results/
+profiling/
+
+# Large data files
+*.csv.gz
+geo-*.csv
+
+# CI/CD local files
+.github/workflows/local*
+.gitea/workflows/local*

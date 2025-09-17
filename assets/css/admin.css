@@ -1,0 +1,243 @@
+/* Form GeoGuard Admin Styles */
+
+.form-geoguard-admin-page {
+    max-width: 1200px;
+}
+
+.form-geoguard-admin-page .nav-tab-wrapper {
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ccd0d4;
+}
+
+.form-geoguard-admin-page .nav-tab {
+    background: #f1f1f1;
+    border: 1px solid #c3c4c7;
+    color: #50575e;
+    margin-left: 0;
+    margin-right: 5px;
+}
+
+.form-geoguard-admin-page .nav-tab-active {
+    background: #fff;
+    border-bottom: 1px solid #fff;
+    color: #1d2327;
+}
+
+.form-geoguard-admin-page .tab-content {
+    display: none;
+    background: #fff;
+    padding: 20px;
+    border: 1px solid #c3c4c7;
+    border-top: none;
+}
+
+.form-geoguard-admin-page .tab-content.active {
+    display: block;
+}
+
+/* Country Selector Styles */
+.country-selector {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #c3c4c7;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.country-selector .button {
+    margin-right: 10px;
+    margin-bottom: 10px;
+}
+
+.country-checkbox {
+    display: inline-block;
+    width: 200px;
+    margin: 5px 0;
+    white-space: nowrap;
+}
+
+.country-checkbox input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+.country-checkbox label {
+    cursor: pointer;
+    font-size: 13px;
+}
+
+/* Database Stats Styles */
+.form-geoguard-db-stats {
+    background: #f9f9f9;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 15px;
+    margin: 10px 0;
+}
+
+.form-geoguard-db-stats p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.form-geoguard-db-stats strong {
+    display: inline-block;
+    width: 120px;
+    color: #1d2327;
+}
+
+/* Status Indicators */
+.form-geoguard-status-active {
+    color: #008a00;
+    font-weight: 600;
+}
+
+.form-geoguard-status-inactive {
+    color: #d63638;
+    font-weight: 600;
+}
+
+.form-geoguard-status-warning {
+    color: #dba617;
+    font-weight: 600;
+}
+
+/* Action Buttons */
+.form-geoguard-actions {
+    margin-top: 20px;
+}
+
+.form-geoguard-actions .button {
+    margin-right: 10px;
+    margin-bottom: 10px;
+}
+
+.form-geoguard-actions .description {
+    margin-left: 10px;
+    font-style: italic;
+    color: #646970;
+}
+
+/* Integration Status */
+.form-geoguard-integration-status {
+    padding: 10px;
+    border-radius: 4px;
+    margin: 10px 0;
+}
+
+.form-geoguard-integration-status.active {
+    background: #d5e8d4;
+    border: 1px solid #00a32a;
+    color: #2c662d;
+}
+
+.form-geoguard-integration-status.inactive {
+    background: #f8d7da;
+    border: 1px solid #d63638;
+    color: #721c24;
+}
+
+.form-geoguard-integration-status.warning {
+    background: #fff3cd;
+    border: 1px solid #dba617;
+    color: #856404;
+}
+
+/* Loading States */
+.form-geoguard-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.form-geoguard-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #0073aa;
+    border-radius: 50%;
+    animation: form-geoguard-spin 1s linear infinite;
+}
+
+@keyframes form-geoguard-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Form Validation */
+.form-geoguard-error {
+    color: #d63638;
+    background: #fcf2f3;
+    border: 1px solid #d63638;
+    border-radius: 4px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.form-geoguard-success {
+    color: #00a32a;
+    background: #d5e8d4;
+    border: 1px solid #00a32a;
+    border-radius: 4px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.form-geoguard-warning {
+    color: #856404;
+    background: #fff3cd;
+    border: 1px solid #dba617;
+    border-radius: 4px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 782px) {
+    .country-checkbox {
+        width: 100%;
+        display: block;
+    }
+    
+    .form-geoguard-actions .button {
+        display: block;
+        width: 100%;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+    
+    .form-geoguard-actions .description {
+        margin-left: 0;
+        display: block;
+        margin-top: 5px;
+    }
+}
+
+/* Accessibility */
+.country-checkbox input[type="checkbox"]:focus {
+    box-shadow: 0 0 0 2px #2271b1;
+    outline: none;
+}
+
+.form-geoguard-admin-page .nav-tab:focus {
+    box-shadow: 0 0 0 2px #2271b1;
+    outline: none;
+}
+
+/* Print Styles */
+@media print {
+    .form-geoguard-admin-page .nav-tab-wrapper,
+    .form-geoguard-actions {
+        display: none;
+    }
+    
+    .tab-content {
+        display: block !important;
+        border: none;
+        padding: 0;
+    }
+}
