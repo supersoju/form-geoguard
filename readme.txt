@@ -1,6 +1,6 @@
 === Form GeoGuard ===
 Contributors: supersoju
-Tags: geolocation, forms, gdpr, privacy, contact-form-7, gravity-forms, wpforms, ninja-forms, forminator, ip-blocking, cloud-providers, email-filtering
+Tags: geo blocking, ip blocker, gdpr, privacy, country block
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
